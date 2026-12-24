@@ -2,7 +2,7 @@
 
 let
   # ======================== CHANGE ME ========================
-  username = "youruser";          # Replace with your Linux username
+  username = "moonlit";          # Replace with your Linux username
   hostName = "nixos";             # Must match nixosConfigurations.<name> in flake.nix
   # ===========================================================
 in
