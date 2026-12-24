@@ -82,7 +82,9 @@ in
     enable = true;
     recommendedServices.enable = true;
   };
-
+  programs.flatpak.enable = true;
+  programs.starship.enable = true;
+  programs.steam.enable = true;
   programs.luciole.enable = true;
   services.gvfs.enable = true;
 
