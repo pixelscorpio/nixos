@@ -132,6 +132,11 @@ in
     # Browser & Game Dev
     brave-origin
     godot
+    cmake
+    openjdk
+    starship
+    steam
+    flatpak
 
     # Terminal & CLI Visualizers / Fetch Tools
     kitty
