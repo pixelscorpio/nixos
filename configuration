@@ -1,0 +1,153 @@
+{ config, pkgs, inputs, ... }:
+
+let
+  # ======================== CHANGE ME ========================
+  username = "youruser";          # Replace with your Linux username
+  hostName = "nixos";             # Must match nixosConfigurations.<name> in flake.nix
+  # ===========================================================
+in
+{
+  imports = [
+    ./hardware-configuration.nix
+  ];
+
+  # ---------------------------------------------------------------------------
+  # Flakes & Nix Settings
+  # ---------------------------------------------------------------------------
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nixpkgs.config.allowUnfree = true;
+
+  # ---------------------------------------------------------------------------
+  # Bootloader & Plymouth Spinner (Silent Boot)
+  # ---------------------------------------------------------------------------
+  boot = {
+    loader = {
+      systemd-boot.enable = true;
+      efi.canTouchEfiVariables = true;
+      timeout = 2;
+    };
+
+    initrd.systemd.enable = true;
+
+    plymouth = {
+      enable = true;
+      theme = "spinner";
+    };
+
+    consoleLogLevel = 0;
+    kernelParams = [
+      "quiet"
+      "splash"
+      "boot.shell_on_fail"
+      "loglevel=3"
+      "rd.systemd.show_status=false"
+      "rd.udev.log_level=3"
+      "udev.log_priority=3"
+    ];
+  };
+
+  # ---------------------------------------------------------------------------
+  # Networking, Locale & Timezone
+  # ---------------------------------------------------------------------------
+  networking = {
+    inherit hostName;
+    networkmanager.enable = true;
+  };
+
+  time.timeZone = "Asia/Kolkata";
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  # ---------------------------------------------------------------------------
+  # Audio (PipeWire)
+  # ---------------------------------------------------------------------------
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  # ---------------------------------------------------------------------------
+  # Display Manager (SDDM with Wayland) & Window Manager (MangoWM)
+  # ---------------------------------------------------------------------------
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable = true;
+  };
+
+  programs.mango.enable = true;
+
+  programs.noctalia = {
+    enable = true;
+    recommendedServices.enable = true;
+  };
+
+  programs.luciole.enable = true;
+  services.gvfs.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-wlr pkgs.xdg-desktop-portal-gtk ];
+  };
+  hardware.graphics.enable = true;
+
+  # ---------------------------------------------------------------------------
+  # Shells, Editor & User Account
+  # ---------------------------------------------------------------------------
+  programs.fish.enable = true;
+  programs.git.enable = true;
+
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+  };
+
+  users.users.${username} = {
+    isNormalUser = true;
+    shell = pkgs.fish;
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+  };
+
+  # ---------------------------------------------------------------------------
+  # Bibata Modern Classic Cursor Theme & Fonts
+  # ---------------------------------------------------------------------------
+  environment.variables = {
+    XCURSOR_THEME = "Bibata-Modern-Classic";
+    XCURSOR_SIZE = "24";
+  };
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    noto-fonts
+    noto-fonts-color-emoji
+  ];
+
+  # ---------------------------------------------------------------------------
+  # System Packages
+  # ---------------------------------------------------------------------------
+  environment.systemPackages = with pkgs; [
+    # Browser & Game Dev
+    brave-origin
+    godot
+
+    # Terminal & CLI Visualizers / Fetch Tools
+    kitty
+    inputs.areofyl-fetch.packages.${pkgs.stdenv.hostPlatform.system}.default
+    fastfetch
+    cava
+    peaclock
+
+    # Cursor Theme
+    bibata-cursors
+
+    # Useful Wayland session utilities
+    wl-clipboard
+    grim
+    slurp
+  ];
+
+  system.stateVersion = "26.11";
+}
