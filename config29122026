@@ -106,7 +106,7 @@ in
   };
   boot.kernelModules = [ "uhid" ];
   hardware.xpadneo.enable = true;
-
+  services.udev.packages = with pkgs; [ game-devices-udev-rules ];
   # ---------------------------------------------------------------------------
   # Display Manager (SDDM), KDE Plasma 6 & Hyprland
   # ---------------------------------------------------------------------------
