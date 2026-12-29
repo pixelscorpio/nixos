@@ -107,6 +107,7 @@ in
   boot.kernelModules = [ "uhid" ];
   hardware.xpadneo.enable = true;
   services.udev.packages = with pkgs; [ game-devices-udev-rules ];
+
   # ---------------------------------------------------------------------------
   # Display Manager (SDDM), KDE Plasma 6 & Hyprland
   # ---------------------------------------------------------------------------
@@ -139,6 +140,31 @@ in
   services.gvfs.enable = true;
 
   # ---------------------------------------------------------------------------
+  # Default File Manager & XDG Desktop Portals (Luciole)
+  # ---------------------------------------------------------------------------
+  xdg.mime.defaultApplications = {
+    "inode/directory" = "luciole.desktop";
+  };
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config = {
+      common = {
+        "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+      };
+      hyprland = {
+        default = [ "hyprland" "gtk" ];
+        "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+      };
+      kde = {
+        default = [ "kde" ];
+        "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "kde" ];
+      };
+    };
+  };
+
+  # ---------------------------------------------------------------------------
   # OBS Studio (Wayland Screen Capture, PipeWire Audio & Virtual Camera)
   # ---------------------------------------------------------------------------
   programs.obs-studio = {
@@ -150,10 +176,6 @@ in
     ];
   };
 
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  };
   hardware.graphics.enable = true;
 
   # ---------------------------------------------------------------------------
