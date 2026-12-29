@@ -1,0 +1,44 @@
+{
+  description = "NixOS configuration with Plasma 6, Hyprland, Noctalia Shell, and Luciole";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    gslapper.url = "github:Nomadcxx/gSlapper";
+
+    noctalia = {
+      url = "github:noctalia-dev/noctalia/cachix";
+      # Do NOT add inputs.nixpkgs.follows = "nixpkgs" here, or you will miss the binary cache!
+    };
+
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    areofyl-fetch = {
+      url = "github:areofyl/fetch";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { self, nixpkgs, noctalia, luciole, areofyl-fetch, gslapper, ... }@inputs: {
+    # Replace "nixos" with your actual hostname if different
+    nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = { inherit inputs; };
+      modules = [
+        ./configuration.nix
+        ./hardware-configuration.nix
+        noctalia.nixosModules.default
+        luciole.nixosModules.default
+        ({ pkgs, ... }: {
+          environment.systemPackages = [
+            gslapper.packages.x86_64-linux.default
+            pkgs.socat
+          ];
+        })
+      ];
+    };
+  };
+}
